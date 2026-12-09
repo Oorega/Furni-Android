@@ -20,6 +20,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.furni.ui.products.ProductImage
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.material3.Button
+import androidx.compose.material3.Text
 
 // Picks an icon for a category by name; unknown categories get a generic chair icon.
 private fun categoryIcon(name: String): ImageVector = when {
@@ -42,6 +45,7 @@ fun HomeScreen(
 ) {
     val categories by viewModel.categories.collectAsState()
     val featured by viewModel.featuredProducts.collectAsState()
+    val context = LocalContext.current
 
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
@@ -84,6 +88,22 @@ fun HomeScreen(
                         colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.secondary)
                     ) { Text("Shop Now") }
                 }
+            }
+        }
+
+        // Furniture Care Guide
+        item {
+            Button(
+                onClick = { openFurniCare(context) },
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(12.dp)
+            ) {
+                Icon(
+                    Icons.Filled.MenuBook,
+                    contentDescription = null
+                )
+                Spacer(Modifier.width(8.dp))
+                Text("Furniture Care Guide")
             }
         }
 
