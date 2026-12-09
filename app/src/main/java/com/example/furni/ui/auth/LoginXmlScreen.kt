@@ -23,7 +23,6 @@ fun LoginXmlScreen(
 ) {
     val state by viewModel.uiState.collectAsState()
 
-    // لما تسجيل الدخول ينجح، روحي للصفحة الرئيسية
     LaunchedEffect(state.isSuccess) {
         if (state.isSuccess) onLoginSuccess()
     }
@@ -49,7 +48,6 @@ fun LoginXmlScreen(
             view
         },
         update = { view ->
-            // بيتنفذ كل ما الـ state يتغير: يعرض الخطأ ويقفل الزرار أثناء التحميل
             val tvError = view.findViewById<TextView>(R.id.tvError)
             tvError.text = state.error ?: ""
             tvError.visibility = if (state.error != null) View.VISIBLE else View.GONE

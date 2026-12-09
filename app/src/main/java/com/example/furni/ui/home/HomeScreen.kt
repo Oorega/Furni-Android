@@ -1,28 +1,32 @@
 package com.example.furni.ui.home
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material.icons.automirrored.filled.MenuBook
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.furni.ui.products.ProductImage
-import androidx.compose.ui.platform.LocalContext
-import androidx.compose.material3.Button
-import androidx.compose.material3.Text
 
 // Picks an icon for a category by name; unknown categories get a generic chair icon.
 private fun categoryIcon(name: String): ImageVector = when {
@@ -53,8 +57,12 @@ fun HomeScreen(
         verticalArrangement = Arrangement.spacedBy(20.dp)
     ) {
         item {
-            Text("Furni", style = MaterialTheme.typography.headlineLarge,
-                fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
+            Text(
+                "Furni",
+                style = MaterialTheme.typography.headlineLarge,
+                fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.primary
+            )
             Text("Find furniture you'll love", style = MaterialTheme.typography.bodyMedium)
         }
 
@@ -80,8 +88,12 @@ fun HomeScreen(
                 shape = RoundedCornerShape(16.dp)
             ) {
                 Column(Modifier.padding(24.dp)) {
-                    Text("New Season Collection", style = MaterialTheme.typography.titleLarge,
-                        color = MaterialTheme.colorScheme.onPrimary, fontWeight = FontWeight.Bold)
+                    Text(
+                        "New Season Collection",
+                        style = MaterialTheme.typography.titleLarge,
+                        color = MaterialTheme.colorScheme.onPrimary,
+                        fontWeight = FontWeight.Bold
+                    )
                     Spacer(Modifier.height(8.dp))
                     Button(
                         onClick = onShopNowClick,
@@ -93,23 +105,73 @@ fun HomeScreen(
 
         // Furniture Care Guide
         item {
-            Button(
+            Card(
                 onClick = { openFurniCare(context) },
                 modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(12.dp)
+                shape = RoundedCornerShape(20.dp),
+                elevation = CardDefaults.cardElevation(defaultElevation = 4.dp),
+                colors = CardDefaults.cardColors(containerColor = Color.Transparent)
             ) {
-                Icon(
-                    Icons.Filled.MenuBook,
-                    contentDescription = null
-                )
-                Spacer(Modifier.width(8.dp))
-                Text("Furniture Care Guide")
+                Row(
+                    modifier = Modifier
+                        .background(
+                            Brush.horizontalGradient(
+                                listOf(
+                                    MaterialTheme.colorScheme.primaryContainer,
+                                    MaterialTheme.colorScheme.secondary.copy(alpha = 0.55f)
+                                )
+                            )
+                        )
+                        .padding(20.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .size(52.dp)
+                            .clip(CircleShape)
+                            .background(MaterialTheme.colorScheme.primary),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Icon(
+                            Icons.AutoMirrored.Filled.MenuBook,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.onPrimary,
+                            modifier = Modifier.size(28.dp)
+                        )
+                    }
+                    Spacer(Modifier.width(16.dp))
+                    Column(Modifier.weight(1f)) {
+                        Text(
+                            "Furniture Care Guide",
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
+                        Spacer(Modifier.height(4.dp))
+                        Text(
+                            "Tips to keep your furniture looking new",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.75f)
+                        )
+                    }
+                    Icon(
+                        Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.onSurface
+                    )
+                }
             }
         }
 
         // Categories (from the database)
         if (categories.isNotEmpty()) {
-            item { Text("Categories", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold) }
+            item {
+                Text(
+                    "Categories",
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold
+                )
+            }
             item {
                 LazyRow(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     items(categories, key = { it.categoryId ?: it.name.hashCode().toLong() }) { cat ->
@@ -121,7 +183,11 @@ fun HomeScreen(
                                 Modifier.padding(20.dp),
                                 horizontalAlignment = Alignment.CenterHorizontally
                             ) {
-                                Icon(categoryIcon(cat.name), contentDescription = cat.name, modifier = Modifier.size(32.dp))
+                                Icon(
+                                    categoryIcon(cat.name),
+                                    contentDescription = cat.name,
+                                    modifier = Modifier.size(32.dp)
+                                )
                                 Spacer(Modifier.height(8.dp))
                                 Text(cat.name)
                             }
@@ -133,7 +199,13 @@ fun HomeScreen(
 
         // Featured products (from the database)
         if (featured.isNotEmpty()) {
-            item { Text("Featured", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold) }
+            item {
+                Text(
+                    "Featured",
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold
+                )
+            }
             item {
                 LazyRow(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     items(featured, key = { it.productId ?: it.name.hashCode().toLong() }) { p ->
@@ -145,7 +217,10 @@ fun HomeScreen(
                             Column(Modifier.padding(12.dp)) {
                                 ProductImage(
                                     imageUrl = p.imageUrl,
-                                    modifier = Modifier.fillMaxWidth().height(100.dp).clip(RoundedCornerShape(8.dp)),
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .height(100.dp)
+                                        .clip(RoundedCornerShape(8.dp)),
                                     targetWidthPx = 400
                                 )
                                 Spacer(Modifier.height(8.dp))
