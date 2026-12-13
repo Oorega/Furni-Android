@@ -11,7 +11,10 @@ import okhttp3.RequestBody.Companion.toRequestBody
 import org.json.JSONArray
 import org.json.JSONObject
 
-class GeminiService(context: Context) {
+class GeminiService(
+    context: Context,
+    private val cartTools: CartTools? = null
+) {
 
     private val furnitureTools =
         GeminiTools(context.applicationContext)
@@ -68,15 +71,31 @@ class GeminiService(context: Context) {
           is available.
         - If necessary information is missing, perform another
           search or ask the user for clarification.
-    
+        
+        SHOPPING CART:
+        - You can add products to the user's shopping cart with the
+          addToCart function.
+        - Only call addToCart when the user clearly asks to add a
+          product (for example "add it", "add the second one",
+          "I'll take it"). Never add products on your own initiative.
+        - Use the productId returned by searchFurniture. If it is
+          unclear which product the user means, ask before adding.
+        - Use quantity 1 unless the user asks for a different amount.
+        - Only tell the user a product was added if the addToCart
+          result has success set to true.
+        - If the result has success set to false, explain the reason
+          honestly (for example out of stock) and suggest an
+          alternative when possible.
+        - Mention how many units are now in the cart, as reported
+          by the result.
+        - You cannot remove items, change quantities, check out, or
+          place orders. Tell the user to open the Cart tab for that.
+        
         LIMITATIONS:
-        - You cannot directly access or modify the shopping cart.
-        - Never claim that a product has been added to the cart.
-        - Never claim to have completed an action that you
-          cannot actually perform.
-        - If the user wants to purchase a product or add it
-          to their cart, explain that you cannot perform
-          that action yet.
+        - Never claim to have completed an action that you cannot
+          actually perform.
+        - Never claim an action succeeded unless a function result
+          confirms it.
     
         SEARCH RESULTS:
         - A successful search with zero products means no matching
@@ -99,6 +118,20 @@ class GeminiService(context: Context) {
 
 
     private var previousInteractionId: String? = null
+
+    // IDs of the products returned by searchFurniture during the latest getResponse call
+    @Volatile
+    var lastProductsIds: List<Long> = emptyList()
+        private set
+
+    private fun rememberFoundProducts(result: JSONObject) {
+        val products = result.optJSONArray("products") ?: return
+        val ids = (0 until products.length()).mapNotNull { i ->
+            val id = products.getJSONObject(i).optLong("productId", -1L)
+            if (id >= 0) id else null
+        }
+        lastProductsIds = (lastProductsIds + ids).distinct()
+    }
 
     fun resetConversation() {
         previousInteractionId = null
@@ -180,11 +213,39 @@ class GeminiService(context: Context) {
                         }
                     }
 
-                    furnitureTools.searchFurniture(
+                    val searchResult = furnitureTools.searchFurniture(
                         keyword = keywordValue.trim(),
                         maxPrice = maxPrice,
                         availableOnly = availableOnly
                     )
+                    rememberFoundProducts(searchResult)
+                    searchResult
+                }
+
+                "addToCart" -> {
+                    if (cartTools == null) {
+                        return JSONObject().apply {
+                            put("error", "The shopping cart is not available.")
+                        }
+                    }
+
+                    val productIdValue = arguments.opt("productId")
+                    if (productIdValue !is Number) {
+                        return JSONObject().apply {
+                            put("error", "productId must be a number.")
+                        }
+                    }
+
+                    val quantityValue = arguments.opt("quantity")
+                    val quantity = when {
+                        !arguments.has("quantity") || arguments.isNull("quantity") -> 1
+                        quantityValue is Number -> quantityValue.toInt()
+                        else -> return JSONObject().apply {
+                            put("error", "quantity must be a number.")
+                        }
+                    }
+
+                    cartTools.addToCart(productIdValue.toLong(), quantity)
                 }
 
                 else -> JSONObject().apply {
@@ -193,7 +254,7 @@ class GeminiService(context: Context) {
             }
         } catch (e: Exception) {
             JSONObject().apply {
-                put("error", "Furniture search failed.")
+                put("error", "The $functionName tool failed.")
                 put("details", e.message ?: "Unknown error")
             }
         }
@@ -202,6 +263,7 @@ class GeminiService(context: Context) {
 
     suspend fun getResponse(prompt: String): String =
         withContext(Dispatchers.IO) {
+            lastProductsIds = emptyList()
 
             val apiKey = BuildConfig.GEMINI_API_KEY
 
@@ -386,7 +448,47 @@ class GeminiService(context: Context) {
             put("parameters", parameters)
         }
 
-        return JSONArray().put(functionDeclaration)
+        val tools = JSONArray().put(functionDeclaration)
+        if (cartTools != null) {
+            tools.put(getAddToCartDeclaration())
+        }
+        return tools
     }
 
+    private fun getAddToCartDeclaration(): JSONObject {
+
+        val properties = JSONObject().apply {
+            put("productId", JSONObject().apply {
+                put("type", "integer")
+                put(
+                    "description",
+                    "The productId of the product to add, exactly as returned by searchFurniture."
+                )
+            })
+            put("quantity", JSONObject().apply {
+                put("type", "integer")
+                put(
+                    "description",
+                    "How many units to add. Use 1 useless the user asks for a different amount."
+                )
+            })
+        }
+
+        val parameters = JSONObject().apply {
+            put("type", "object")
+            put("properties", properties)
+            put("required", JSONArray().put("productId"))
+        }
+
+        return JSONObject().apply {
+            put("type", "function")
+            put("name", "addToCart")
+            put(
+                "description",
+                "Add a product from the Furni database to the user's shopping cart. " +
+                            "Only call this when the user clearly asks to add a specific product."
+            )
+            put("parameters", parameters)
+        }
+    }
 }
