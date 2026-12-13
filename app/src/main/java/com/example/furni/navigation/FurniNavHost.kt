@@ -27,6 +27,7 @@ import com.example.furni.ui.products.ProductDetailsScreen
 import com.example.furni.ui.profile.EditProfileScreen
 import com.example.furni.ui.profile.ProfileScreen
 import com.example.furni.ui.profile.ProfileViewModel
+import com.example.furni.ui.chat.ChatScreen
 
 @Composable
 fun FurniNavHost(navController: NavHostController, modifier: Modifier = Modifier) {
@@ -156,6 +157,15 @@ fun FurniNavHost(navController: NavHostController, modifier: Modifier = Modifier
                     navController.navigate(Screen.OrderConfirmation.createRoute(orderId)) {
                         popUpTo(Screen.Checkout.route) { inclusive = true }
                     }
+                }
+            )
+        }
+
+        composable(Screen.Chat.route) {
+            ChatScreen(
+                cartViewModel = cartViewModel,
+                onProductClick = { id ->
+                    navController.navigate(Screen.ProductDetails.createRoute(id))
                 }
             )
         }
