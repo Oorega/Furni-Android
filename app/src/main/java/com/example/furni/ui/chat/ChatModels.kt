@@ -4,7 +4,7 @@ import com.example.furni.data.entity.Product
 
 data class ChatMessage(
     val id: Long,
-    val formUser: Boolean,
+    val fromUser: Boolean,
     val text: String,
     val products: List<Product> = emptyList(),
     val isError: Boolean = false

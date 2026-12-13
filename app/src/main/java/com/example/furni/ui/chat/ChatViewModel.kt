@@ -91,7 +91,7 @@ class ChatViewModel(application: Application) : AndroidViewModel(application) {
 
     private fun welcomeMessage() = ChatMessage(
         id = 0L,
-        formUser = false,
+        fromUser = false,
         text = "Hi! I'm Furni, your furniture assistant. Tell me what you're looking " +
                 "for, your budget, or the style you like, and I'll find options for you."
     )
