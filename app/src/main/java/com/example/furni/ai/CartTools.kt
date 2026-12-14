@@ -43,7 +43,7 @@ class CartTools(
             val expected = minOf(inCartBefore + quantity, product.quantity)
             cartViewModel.addToCart(productId, quantity)
 
-            val confrimed = withTimeoutOrNull(3000.milliseconds) {
+            val confirmed = withTimeoutOrNull(3000.milliseconds) {
                 cartViewModel.cartItems.first { items ->
                     items.any {
                         it.product.productId == productId && it.quantity >= expected
@@ -51,7 +51,7 @@ class CartTools(
                 }
             }
 
-            if (confrimed == null) {
+            if (confirmed == null) {
                 return@withContext failure("The product could not be added to the cart.")
             }
 

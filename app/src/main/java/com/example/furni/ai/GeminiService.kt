@@ -119,7 +119,6 @@ class GeminiService(
 
     private var previousInteractionId: String? = null
 
-    // IDs of the products returned by searchFurniture during the latest getResponse call
     @Volatile
     var lastProductsIds: List<Long> = emptyList()
         private set

@@ -69,7 +69,6 @@ class ChatViewModel(application: Application) : AndroidViewModel(application) {
         _uiState.value = ChatUiState(messages = listOf(welcomeMessage()))
     }
 
-    // Cards for the products Gemini actually talked about
     private suspend fun loadRecommended(ids: List<Long>, reply: String): List<Product> {
         if (ids.isEmpty()) return emptyList()
 

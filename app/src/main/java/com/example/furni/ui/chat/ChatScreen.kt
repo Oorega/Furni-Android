@@ -19,7 +19,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.furni.ui.cart.CartItem
 import com.example.furni.ui.cart.CartViewModel
 
@@ -27,7 +26,7 @@ import com.example.furni.ui.cart.CartViewModel
 fun ChatScreen(
     cartViewModel: CartViewModel,
     onProductClick: (Int) -> Unit,
-    viewModel: ChatViewModel = viewModel()
+    viewModel: ChatViewModel
 ) {
     val state by viewModel.uiState.collectAsState()
     val cartItems by cartViewModel.cartItems.collectAsState()
@@ -37,7 +36,6 @@ fun ChatScreen(
 
     LaunchedEffect(Unit) { viewModel.connectCart(cartViewModel) }
 
-    // Scroll to the newest message
     val itemCount = state.messages.size + if (state.isLoading) 1 else 0
     LaunchedEffect(itemCount) {
         if (itemCount > 0) listState.animateScrollToItem(itemCount - 1)
@@ -127,7 +125,7 @@ private fun MessageItem(
     val bubbleColor = when {
         message.fromUser -> MaterialTheme.colorScheme.primary
         message.isError -> MaterialTheme.colorScheme.errorContainer
-        else -> MaterialTheme.colorScheme.onSurfaceVariant
+        else -> MaterialTheme.colorScheme.surfaceVariant
     }
     val textColor = when {
         message.fromUser -> MaterialTheme.colorScheme.onPrimary
