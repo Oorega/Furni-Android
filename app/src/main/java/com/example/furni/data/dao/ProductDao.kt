@@ -100,4 +100,29 @@ interface ProductDao {
     @Query("SELECT * FROM products WHERE productId = :productId")
     suspend fun getProductWithReviews(productId: Long): ProductWithReviews?
 
+    @Query("""
+    SELECT * FROM products
+    WHERE price <= :maxBudget
+""")
+    fun getProductsWithinBudget(maxBudget: Double): Flow<List<Product>>
+
+    @Query("""
+    SELECT products.*
+    FROM products
+    LEFT JOIN categories
+        ON products.categoryId = categories.categoryId
+    WHERE (
+        products.name LIKE '%' || :keyword || '%'
+        OR products.description LIKE '%' || :keyword || '%'
+        OR categories.name LIKE '%' || :keyword || '%'
+    )
+    AND (:maxBudget IS NULL OR products.price <= :maxBudget)
+    AND (:availableOnly = 0 OR products.quantity > 0)
+""")
+    suspend fun searchAndFilterProducts(
+        keyword: String,
+        maxBudget: Double?,
+        availableOnly: Boolean
+    ): List<Product>
+
 }

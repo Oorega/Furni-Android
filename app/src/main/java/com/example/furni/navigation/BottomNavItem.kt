@@ -13,6 +13,7 @@ data class BottomNavItem(
 val bottomNavItems = listOf(
     BottomNavItem(Screen.Home, "Home", Icons.Filled.Home),
     BottomNavItem(Screen.Products, "Shop", Icons.Filled.Chair),
+    BottomNavItem(Screen.Chat, "Assistant", Icons.Filled.AutoAwesome),
     BottomNavItem(Screen.Cart, "Cart", Icons.Filled.ShoppingCart),
     BottomNavItem(Screen.Orders, "Orders", Icons.Filled.Receipt),
     BottomNavItem(Screen.Profile, "Profile", Icons.Filled.Person)

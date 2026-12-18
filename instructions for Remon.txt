@@ -1,0 +1,5 @@
+- you need a gemini api key defined in gradle.properties inside the .gradle folder, which is local to your own pc, and not defined in the project itself for security purposes
+
+- change the systemInstructions when you add the 'add cart' functionality, as the current systemInstruction inside GeminiService.kt explicitly says that the model can't add products into cart
+
+- you can test the gemini connection and the conversation flow through the GeminiServiceTest.kt file inside androidTest. if you're using your physical phone and you encounter errors, use the emulator instead

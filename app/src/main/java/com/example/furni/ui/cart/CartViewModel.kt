@@ -15,10 +15,12 @@ data class CartItem(
     val quantity: Int
 )
 
-class CartViewModel(application: Application) : AndroidViewModel(application) {
+class CartViewModel(
+    application: Application,
+    database: FurniDatabase = FurniDatabase.getInstance(application)
+) : AndroidViewModel(application) {
 
-    private val productDao =
-        FurniDatabase.getInstance(application).productDao()
+    private val productDao = database.productDao()
 
     private val _cartItems = MutableStateFlow<List<CartItem>>(emptyList())
     val cartItems: StateFlow<List<CartItem>> = _cartItems
