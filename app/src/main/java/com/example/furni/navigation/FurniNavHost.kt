@@ -29,10 +29,22 @@ import com.example.furni.ui.profile.ProfileScreen
 import com.example.furni.ui.profile.ProfileViewModel
 import com.example.furni.ui.chat.ChatScreen
 import com.example.furni.ui.chat.ChatViewModel
+import android.app.Application
 
 @Composable
 fun FurniNavHost(navController: NavHostController, modifier: Modifier = Modifier) {
-    val cartViewModel: CartViewModel = viewModel()
+    val context = LocalContext.current.applicationContext
+
+    val cartViewModel: CartViewModel = viewModel(
+        factory = viewModelFactory {
+            initializer {
+                CartViewModel(
+                    application = context as Application
+                )
+            }
+        }
+    )
+
     val chatViewModel: ChatViewModel = viewModel()
 
     NavHost(
