@@ -10,20 +10,38 @@ class MaterialDetailsScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+
     return Scaffold(
       body: CustomScrollView(
         slivers: [
           SliverAppBar(
             pinned: true,
-            expandedHeight: 220,
+            stretch: true,
+            expandedHeight: 260,
             backgroundColor: FurniColors.brown,
             foregroundColor: Colors.white,
+            surfaceTintColor: Colors.transparent,
             flexibleSpace: FlexibleSpaceBar(
+              stretchModes: const [StretchMode.zoomBackground],
+              titlePadding: const EdgeInsetsDirectional.only(
+                start: 56,
+                end: 16,
+                bottom: 16,
+              ),
               title: Text(
                 guide.name,
                 style: const TextStyle(
                   color: Colors.white,
                   fontWeight: FontWeight.w800,
+                  letterSpacing: 0.3,
+                  shadows: [
+                    Shadow(
+                      color: Colors.black54,
+                      blurRadius: 8,
+                      offset: Offset(0, 1),
+                    ),
+                  ],
                 ),
               ),
               background: Stack(
@@ -35,9 +53,11 @@ class MaterialDetailsScreen extends StatelessWidget {
                       gradient: LinearGradient(
                         begin: Alignment.topCenter,
                         end: Alignment.bottomCenter,
+                        stops: const [0.0, 0.5, 1.0],
                         colors: [
-                          Colors.black.withAlpha(20),
-                          Colors.black.withAlpha(150),
+                          Colors.black.withAlpha(30),
+                          Colors.black.withAlpha(60),
+                          Colors.black.withAlpha(190),
                         ],
                       ),
                     ),
@@ -47,33 +67,82 @@ class MaterialDetailsScreen extends StatelessWidget {
             ),
           ),
           SliverPadding(
-            padding: const EdgeInsets.all(20),
+            padding: const EdgeInsets.fromLTRB(20, 20, 20, 32),
             sliver: SliverList(
               delegate: SliverChildListDelegate([
-                Text(
-                  guide.tagline,
-                  style: Theme.of(context).textTheme.headlineSmall,
+                Container(
+                  padding: const EdgeInsets.all(18),
+                  decoration: BoxDecoration(
+                    color: FurniColors.beige,
+                    borderRadius: BorderRadius.circular(20),
+                  ),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.all(10),
+                        decoration: BoxDecoration(
+                          color: Colors.white.withAlpha(160),
+                          shape: BoxShape.circle,
+                        ),
+                        child: const Icon(
+                          Icons.chair_outlined,
+                          size: 26,
+                          color: FurniColors.brown,
+                        ),
+                      ),
+                      const SizedBox(width: 14),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              guide.tagline,
+                              style: textTheme.headlineSmall?.copyWith(
+                                color: FurniColors.brown,
+                                fontWeight: FontWeight.w800,
+                              ),
+                            ),
+                            const SizedBox(height: 8),
+                            Text(
+                              guide.description,
+                              style: textTheme.bodyMedium?.copyWith(
+                                height: 1.5,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
-                const SizedBox(height: 8),
-                Text(guide.description),
                 const SizedBox(height: 20),
-                SectionCard(
-                  title: 'Cleaning instructions',
-                  icon: Icons.cleaning_services_outlined,
-                  color: FurniColors.brown,
-                  items: guide.cleaning,
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 14),
+                  child: SectionCard(
+                    title: 'Cleaning instructions',
+                    icon: Icons.cleaning_services_outlined,
+                    color: FurniColors.brown,
+                    items: guide.cleaning,
+                  ),
                 ),
-                SectionCard(
-                  title: 'Maintenance tips',
-                  icon: Icons.build_outlined,
-                  color: FurniColors.success,
-                  items: guide.maintenance,
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 14),
+                  child: SectionCard(
+                    title: 'Maintenance tips',
+                    icon: Icons.build_outlined,
+                    color: FurniColors.success,
+                    items: guide.maintenance,
+                  ),
                 ),
-                SectionCard(
-                  title: 'Things to avoid',
-                  icon: Icons.block,
-                  color: FurniColors.danger,
-                  items: guide.avoid,
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 14),
+                  child: SectionCard(
+                    title: 'Things to avoid',
+                    icon: Icons.block,
+                    color: FurniColors.danger,
+                    items: guide.avoid,
+                  ),
                 ),
               ]),
             ),
