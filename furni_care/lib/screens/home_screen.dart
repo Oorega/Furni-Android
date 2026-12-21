@@ -1,3 +1,4 @@
+
 import 'package:flutter/material.dart';
 import '../data/materials_data.dart';
 import '../theme/app_theme.dart';
@@ -24,8 +25,11 @@ class HomeScreen extends StatelessWidget {
                 ),
                 child: Row(
                   children: [
-                    const Icon(Icons.chair_outlined,
-                        size: 40, color: FurniColors.brown),
+                    const Icon(
+                      Icons.chair_outlined,
+                      size: 40,
+                      color: FurniColors.brown,
+                    ),
                     const SizedBox(width: 14),
                     Expanded(
                       child: Column(
@@ -38,7 +42,7 @@ class HomeScreen extends StatelessWidget {
                           const SizedBox(height: 4),
                           const Text(
                             'Choose a material to learn how to clean and '
-                            'maintain your furniture.',
+                                'maintain your furniture.',
                           ),
                         ],
                       ),
@@ -48,23 +52,23 @@ class HomeScreen extends StatelessWidget {
               ),
             ),
           ),
+
           SliverPadding(
             padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
-            sliver: SliverGrid(
-              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                crossAxisCount: 2,
-                mainAxisSpacing: 14,
-                crossAxisSpacing: 14,
-                childAspectRatio: 0.85,
-              ),
+            sliver: SliverList(
               delegate: SliverChildBuilderDelegate(
-                (context, index) {
+                    (context, index) {
                   final guide = materialGuides[index];
-                  return MaterialCard(
-                    guide: guide,
-                    onTap: () => Navigator.of(context).push(
-                      MaterialPageRoute<void>(
-                        builder: (_) => MaterialDetailsScreen(guide: guide),
+
+                  return Padding(
+                    padding: const EdgeInsets.only(bottom: 14),
+                    child: MaterialCard(
+                      guide: guide,
+                      onTap: () => Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          builder: (_) =>
+                              MaterialDetailsScreen(guide: guide),
+                        ),
                       ),
                     ),
                   );
